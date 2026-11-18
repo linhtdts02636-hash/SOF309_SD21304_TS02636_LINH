@@ -24,7 +24,7 @@ public class HomeController extends HttpServlet {
     private TeamDao teamDao = new TeamDao();
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+    public void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         User sessionUser = (User) req.getSession().getAttribute("user");
         if (sessionUser == null) {

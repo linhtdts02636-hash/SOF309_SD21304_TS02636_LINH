@@ -28,7 +28,7 @@ public class AppealController extends HttpServlet {
     private ObjectMapper objectMapper = new ObjectMapper();
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+    public void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         User sessionUser = (User) req.getSession().getAttribute("user");
         if (sessionUser == null) {
@@ -61,7 +61,7 @@ public class AppealController extends HttpServlet {
 
     @SuppressWarnings("unchecked")
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+    public void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         User sessionUser = (User) req.getSession().getAttribute("user");
         if (sessionUser == null) {

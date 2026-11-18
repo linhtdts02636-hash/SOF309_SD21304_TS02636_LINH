@@ -32,7 +32,7 @@ public class PublicContestController extends HttpServlet {
     private ObjectMapper objectMapper = new ObjectMapper();
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+    public void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         String uri = req.getRequestURI();
         if (uri.endsWith("/hall-of-fame")) {

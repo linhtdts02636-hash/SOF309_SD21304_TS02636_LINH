@@ -17,11 +17,11 @@ import java.util.*;
 @WebServlet({"/api/v1/admin/users", "/api/v1/admin/user", "/api/v1/admin/user/ban", "/api/v1/admin/user/reactivate"})
 public class AdminUserController extends HttpServlet {
 
-    private UserDao userDao = new UserDao();
-    private ObjectMapper objectMapper = new ObjectMapper();
+    UserDao userDao = new UserDao();
+    ObjectMapper objectMapper = new ObjectMapper();
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+    public void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         String uri = req.getRequestURI();
 
@@ -35,7 +35,7 @@ public class AdminUserController extends HttpServlet {
     }
 
     @Override
-    protected void doPut(HttpServletRequest req, HttpServletResponse resp)
+    public void doPut(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         String uri = req.getRequestURI();
         if (uri.endsWith("/ban")) {
@@ -48,7 +48,7 @@ public class AdminUserController extends HttpServlet {
     }
 
     @Override
-    protected void doDelete(HttpServletRequest req, HttpServletResponse resp)
+    public void doDelete(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         String idParam = req.getParameter("id");
         if (idParam == null || idParam.trim().isEmpty()) {

@@ -18,7 +18,7 @@ public class UserSearchController extends HttpServlet {
     private UserDao userDao = new UserDao();
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+    public void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         String query = req.getParameter("search");
         if (query == null) query = "";

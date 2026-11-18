@@ -28,7 +28,7 @@ public class TeamManageController extends HttpServlet {
     private ObjectMapper objectMapper = new ObjectMapper();
     private static final Logger logger = LoggerFactory.getLogger(TeamManageController.class);
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+    public void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         String uri = req.getRequestURI();
         if (uri.endsWith("/create")) {
@@ -45,7 +45,7 @@ public class TeamManageController extends HttpServlet {
     }
 
     @Override
-    protected void doPut(HttpServletRequest req, HttpServletResponse resp)
+    public void doPut(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         String uri = req.getRequestURI();
         if (uri.endsWith("/update")) {
@@ -60,7 +60,7 @@ public class TeamManageController extends HttpServlet {
     }
 
     @Override
-    protected void doDelete(HttpServletRequest req, HttpServletResponse resp)
+    public void doDelete(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         String uri = req.getRequestURI();
         if (uri.endsWith("/disband")) {

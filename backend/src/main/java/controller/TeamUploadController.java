@@ -30,7 +30,7 @@ public class TeamUploadController extends HttpServlet {
     private final UserDao userDao = new UserDao();
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+    public void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
         User sessionUser = (User) req.getSession().getAttribute("user");

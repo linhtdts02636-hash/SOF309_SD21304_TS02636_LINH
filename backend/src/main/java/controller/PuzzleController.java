@@ -20,11 +20,11 @@ import java.util.Map;
 @WebServlet("/api/v1/puzzles")
 public class PuzzleController extends HttpServlet {
 
-    private PuzzleDao puzzleDao = new PuzzleDao();
-    private ObjectMapper objectMapper = new ObjectMapper();
+    PuzzleDao puzzleDao = new PuzzleDao();
+    ObjectMapper objectMapper = new ObjectMapper();
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+    public void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
         // Nếu có ?id= thì trả về chi tiết 1 puzzle

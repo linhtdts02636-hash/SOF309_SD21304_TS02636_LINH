@@ -26,11 +26,11 @@ import java.util.stream.Collectors;
 @WebServlet("/api/v1/submit")
 public class SubmissionController extends HttpServlet {
 
-    private TestcaseDao testcaseDao = new TestcaseDao();
-    private ProgressDao progressDao = new ProgressDao();
-    private PuzzleDao puzzleDao = new PuzzleDao();
-    private UserTrophyDao userTrophyDao = new UserTrophyDao();
-    private ObjectMapper objectMapper = new ObjectMapper();
+    TestcaseDao testcaseDao = new TestcaseDao();
+    ProgressDao progressDao = new ProgressDao();
+    PuzzleDao puzzleDao = new PuzzleDao();
+    UserTrophyDao userTrophyDao = new UserTrophyDao();
+    ObjectMapper objectMapper = new ObjectMapper();
     private static final Map<Integer, String> TEMPLATES = new HashMap<>();
     private static final Map<Integer, Long> LAST_SUBMIT = new ConcurrentHashMap<>();
     private static final int RATE_LIMIT_MS = 2000;
@@ -62,7 +62,7 @@ public class SubmissionController extends HttpServlet {
     }
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+    public void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
         User user = (User) req.getSession().getAttribute("user");
@@ -130,7 +130,7 @@ public class SubmissionController extends HttpServlet {
         // Submit batch to Judge0
         List<Map<String, Object>> tokens;
         try {
-            tokens = Judge0Util.callJudge0(submissions);
+            tokens = submitToJudge0(submissions);
             logger.info("Judge0 submitted: userId={}, puzId={}, testcases={}",
                 userId, puzId, submissions.size());
         } catch (Exception e) {
@@ -155,8 +155,8 @@ public class SubmissionController extends HttpServlet {
         int retries = 0;
         try {
             do {
-                Thread.sleep(RETRY_DELAY_MS);
-                result = Judge0Util.getJudge0(tokenStr);
+                sleepBeforePoll();
+                result = fetchJudge0Result(tokenStr);
                 if (++retries >= MAX_RETRIES) {
                     LAST_SUBMIT.remove(userId);
                     logger.error("Judge0 polling timed out: userId={}, retries={}", userId, retries);
@@ -374,5 +374,17 @@ public class SubmissionController extends HttpServlet {
         }
         if (sb.length() == 0) return new HashMap<>();
         return objectMapper.readValue(sb.toString(), Map.class);
+    }
+
+    protected List<Map<String, Object>> submitToJudge0(List<Map<String, Object>> submissions) throws Exception {
+        return Judge0Util.callJudge0(submissions);
+    }
+
+    protected Map<String, Object> fetchJudge0Result(String tokenStr) throws Exception {
+        return Judge0Util.getJudge0(tokenStr);
+    }
+
+    protected void sleepBeforePoll() throws InterruptedException {
+        Thread.sleep(RETRY_DELAY_MS);
     }
 }

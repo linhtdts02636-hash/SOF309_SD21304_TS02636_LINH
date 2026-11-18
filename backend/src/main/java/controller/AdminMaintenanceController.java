@@ -24,7 +24,7 @@ public class AdminMaintenanceController extends HttpServlet {
     private ObjectMapper objectMapper = new ObjectMapper();
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+    public void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         Maintenance m = maintenanceDao.get();
         if (m == null) {
@@ -43,7 +43,7 @@ public class AdminMaintenanceController extends HttpServlet {
 
     @SuppressWarnings("unchecked")
     @Override
-    protected void doPut(HttpServletRequest req, HttpServletResponse resp)
+    public void doPut(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         User sessionUser = (User) req.getSession().getAttribute("user");
         if (sessionUser == null) {

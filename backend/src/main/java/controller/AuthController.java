@@ -32,14 +32,22 @@ import java.util.Map;
 })
 public class AuthController extends HttpServlet {
 
-    private UserDao userDao = new UserDao();
-    private WarningDao warningDao = new WarningDao();
-    private ObjectMapper objectMapper = new ObjectMapper();
+    UserDao userDao = new UserDao();
+    WarningDao warningDao = new WarningDao();
+    ObjectMapper objectMapper = new ObjectMapper();
     private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
 
     @Override
     public void init() throws ServletException {
+        initFirebase();
+    }
+
+    protected void initFirebase() {
         FirebaseService.init();
+    }
+
+    protected FirebaseToken verifyToken(String idToken) {
+        return FirebaseService.verifyToken(idToken);
     }
 
     @Override
@@ -82,12 +90,12 @@ public class AuthController extends HttpServlet {
         String idToken = (String) json.get("idToken");
         String username = (String) json.get("username");
 
-        if (idToken == null || idToken.isEmpty()) {
+        if (idToken == null || idToken.trim().isEmpty()) {
             ResponseUtil.error(resp, 400, "idToken is required");
             return;
         }
 
-        FirebaseToken decoded = FirebaseService.verifyToken(idToken);
+        FirebaseToken decoded = verifyToken(idToken);
         if (decoded == null) {
             ResponseUtil.error(resp, 401, "Invalid Firebase token");
             return;
@@ -163,12 +171,12 @@ public class AuthController extends HttpServlet {
         String idToken = (String) json.get("idToken");
         String username = (String) json.get("username");
 
-        if (idToken == null || idToken.isEmpty()) {
+        if (idToken == null || idToken.trim().isEmpty()) {
             ResponseUtil.error(resp, 400, "idToken is required");
             return;
         }
 
-        FirebaseToken decoded = FirebaseService.verifyToken(idToken);
+        FirebaseToken decoded = verifyToken(idToken);
         if (decoded == null) {
             ResponseUtil.error(resp, 401, "Invalid Firebase token");
             return;

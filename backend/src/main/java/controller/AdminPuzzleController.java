@@ -21,13 +21,13 @@ import java.util.*;
 @WebServlet({"/api/v1/admin/puzzles", "/api/v1/admin/puzzle", "/api/v1/admin/languages"})
 public class AdminPuzzleController extends HttpServlet {
 
-    private PuzzleDao puzzleDao = new PuzzleDao();
-    private LanguageDao languageDao = new LanguageDao();
-    private ContestDao contestDao = new ContestDao();
-    private ObjectMapper objectMapper = new ObjectMapper();
+    PuzzleDao puzzleDao = new PuzzleDao();
+    LanguageDao languageDao = new LanguageDao();
+    ContestDao contestDao = new ContestDao();
+    ObjectMapper objectMapper = new ObjectMapper();
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+    public void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         String uri = req.getRequestURI();
         if (uri.endsWith("/puzzles")) {
@@ -42,19 +42,19 @@ public class AdminPuzzleController extends HttpServlet {
     }
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+    public void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         handleCreatePuzzle(req, resp);
     }
 
     @Override
-    protected void doPut(HttpServletRequest req, HttpServletResponse resp)
+    public void doPut(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         handleUpdatePuzzle(req, resp);
     }
 
     @Override
-    protected void doDelete(HttpServletRequest req, HttpServletResponse resp)
+    public void doDelete(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         String idParam = req.getParameter("id");
         if (idParam == null || idParam.trim().isEmpty()) {

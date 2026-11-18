@@ -20,11 +20,11 @@ import java.util.*;
 @WebServlet({"/api/v1/admin/warnings", "/api/v1/admin/warning"})
 public class AdminWarningController extends HttpServlet {
 
-    private WarningDao warningDao = new WarningDao();
-    private ObjectMapper objectMapper = new ObjectMapper();
+    WarningDao warningDao = new WarningDao();
+    ObjectMapper objectMapper = new ObjectMapper();
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+    public void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         String uri = req.getRequestURI();
         if (uri.endsWith("/warnings")) {
@@ -37,19 +37,19 @@ public class AdminWarningController extends HttpServlet {
     }
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+    public void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         handleCreateWarning(req, resp);
     }
 
     @Override
-    protected void doPut(HttpServletRequest req, HttpServletResponse resp)
+    public void doPut(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         handleUpdateWarning(req, resp);
     }
 
     @Override
-    protected void doDelete(HttpServletRequest req, HttpServletResponse resp)
+    public void doDelete(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         String idParam = req.getParameter("id");
         if (idParam == null || idParam.trim().isEmpty()) {
@@ -191,14 +191,14 @@ public class AdminWarningController extends HttpServlet {
         }
 
         try {
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
             if (instant) {
-                // Instant ban: gán ngày hiện tại, user/team sẽ bị khoá ngay khi warning được tạo
                 warning.setWarnStartdate(new java.sql.Timestamp(System.currentTimeMillis()));
                 warning.setWarnEnddate(new java.sql.Timestamp(System.currentTimeMillis()));
             } else {
-                warning.setWarnStartdate(new java.sql.Timestamp(sdf.parse((String) body.get("startDate")).getTime()));
-                warning.setWarnEnddate(new java.sql.Timestamp(sdf.parse((String) body.get("endDate")).getTime()));
+                java.time.LocalDate start = java.time.LocalDate.parse((String) body.get("startDate"));
+                java.time.LocalDate end = java.time.LocalDate.parse((String) body.get("endDate"));
+                warning.setWarnStartdate(java.sql.Timestamp.valueOf(start.atStartOfDay()));
+                warning.setWarnEnddate(java.sql.Timestamp.valueOf(end.atStartOfDay()));
             }
         } catch (Exception e) {
             if (!instant) {
@@ -256,10 +256,15 @@ public class AdminWarningController extends HttpServlet {
             if (body.containsKey("reason")) w.setWarnReason((String) body.get("reason"));
             if (body.containsKey("isActive")) w.setWarnIsactive((Boolean) body.get("isActive"));
 
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
             try {
-                if (body.containsKey("startDate")) w.setWarnStartdate(new java.sql.Timestamp(sdf.parse((String) body.get("startDate")).getTime()));
-                if (body.containsKey("endDate")) w.setWarnEnddate(new java.sql.Timestamp(sdf.parse((String) body.get("endDate")).getTime()));
+                if (body.containsKey("startDate")) {
+                    java.time.LocalDate start = java.time.LocalDate.parse((String) body.get("startDate"));
+                    w.setWarnStartdate(java.sql.Timestamp.valueOf(start.atStartOfDay()));
+                }
+                if (body.containsKey("endDate")) {
+                    java.time.LocalDate end = java.time.LocalDate.parse((String) body.get("endDate"));
+                    w.setWarnEnddate(java.sql.Timestamp.valueOf(end.atStartOfDay()));
+                }
             } catch (Exception e) {
                 ResponseUtil.error(resp, 400, "Invalid date format");
                 return;

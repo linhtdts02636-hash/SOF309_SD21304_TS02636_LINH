@@ -19,7 +19,7 @@ public class PublicMaintenanceController extends HttpServlet {
     private MaintenanceDao maintenanceDao = new MaintenanceDao();
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+    public void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         Maintenance m = maintenanceDao.get();
         Map<String, Object> data = new HashMap<>();

@@ -25,7 +25,7 @@ public class AdminController extends HttpServlet {
     private ProgressDao progressDao = new ProgressDao();
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+    public void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
         // Lấy tổng số liệu thống kê cho dashboard admin

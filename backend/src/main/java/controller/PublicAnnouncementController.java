@@ -20,7 +20,7 @@ public class PublicAnnouncementController extends HttpServlet {
     private AnnouncementDao announcementDao = new AnnouncementDao();
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+    public void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         String uri = req.getRequestURI();
         if (uri.endsWith("/latest")) {

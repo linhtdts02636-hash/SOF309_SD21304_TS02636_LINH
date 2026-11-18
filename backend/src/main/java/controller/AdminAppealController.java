@@ -19,12 +19,12 @@ import java.util.*;
 @WebServlet({"/api/v1/admin/appeals", "/api/v1/admin/appeal"})
 public class AdminAppealController extends HttpServlet {
 
-    private AppealDao appealDao = new AppealDao();
-    private WarningDao warningDao = new WarningDao();
-    private ObjectMapper objectMapper = new ObjectMapper();
+    AppealDao appealDao = new AppealDao();
+    WarningDao warningDao = new WarningDao();
+    ObjectMapper objectMapper = new ObjectMapper();
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+    public void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         String uri = req.getRequestURI();
         if (uri.endsWith("/appeals")) {
@@ -37,7 +37,7 @@ public class AdminAppealController extends HttpServlet {
     }
 
     @Override
-    protected void doPut(HttpServletRequest req, HttpServletResponse resp)
+    public void doPut(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         handleReviewAppeal(req, resp);
     }

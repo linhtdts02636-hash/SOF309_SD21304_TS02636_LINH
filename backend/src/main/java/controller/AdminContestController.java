@@ -27,7 +27,7 @@ public class AdminContestController extends HttpServlet {
     private ObjectMapper objectMapper = new ObjectMapper();
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+    public void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         entity.User sessionUser = (entity.User) req.getSession().getAttribute("user");
         if (sessionUser == null) {
@@ -45,7 +45,7 @@ public class AdminContestController extends HttpServlet {
     }
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+    public void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         entity.User sessionUser = (entity.User) req.getSession().getAttribute("user");
         if (sessionUser == null) {
@@ -56,7 +56,7 @@ public class AdminContestController extends HttpServlet {
     }
 
     @Override
-    protected void doPut(HttpServletRequest req, HttpServletResponse resp)
+    public void doPut(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         entity.User sessionUser = (entity.User) req.getSession().getAttribute("user");
         if (sessionUser == null) {
@@ -67,7 +67,7 @@ public class AdminContestController extends HttpServlet {
     }
 
     @Override
-    protected void doDelete(HttpServletRequest req, HttpServletResponse resp)
+    public void doDelete(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         entity.User sessionUser = (entity.User) req.getSession().getAttribute("user");
         if (sessionUser == null) {

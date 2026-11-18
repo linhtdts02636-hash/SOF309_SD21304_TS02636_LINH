@@ -35,7 +35,7 @@ public class ProfileController extends HttpServlet {
     private static final Logger logger = LoggerFactory.getLogger(ProfileController.class);
     // Xử lý GET /api/v1/profile — route đến handler tương ứng theo URI
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+    public void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         String uri = req.getRequestURI();
 
@@ -299,7 +299,7 @@ public class ProfileController extends HttpServlet {
 
     // Xử lý PUT /api/v1/profile — cập nhật profile hoặc chọn trophy
     @Override
-    protected void doPut(HttpServletRequest req, HttpServletResponse resp)
+    public void doPut(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         User sessionUser = (User) req.getSession().getAttribute("user");
         if (sessionUser == null) {

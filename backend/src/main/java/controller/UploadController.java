@@ -25,7 +25,7 @@ import java.util.Map;
 public class UploadController extends HttpServlet {
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+    public void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
         User sessionUser = (User) req.getSession().getAttribute("user");
