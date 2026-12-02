@@ -13,6 +13,7 @@
   function loadNext() {
     if (scriptSrcs.length === 0) {
       window.dispatchEvent(new Event('deps-ready'));
+      console.log("deps-ready");
       return;
     }
     var src = scriptSrcs.shift();

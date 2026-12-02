@@ -1,4 +1,4 @@
-package com.poly.sof309.controllers;
+package controllers;
 
 import controller.SubmissionController;
 import dao.ProgressDao;
@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import static com.poly.sof309.controllers.ControllerTestSupport.*;
+import static controllers.ControllerTestSupport.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 

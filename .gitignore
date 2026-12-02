@@ -21,6 +21,7 @@ bin/
 firebase-service-account.json
 r2.properties
 db.properties
+backend/src/test/resources/ui-test-credentials.properties
 
 # SSL truststore (each dev provides their own)
 ca-truststore.jks

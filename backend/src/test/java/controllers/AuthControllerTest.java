@@ -1,4 +1,4 @@
-package com.poly.sof309.controllers;
+package controllers;
 
 import com.google.firebase.auth.FirebaseToken;
 import controller.AuthController;
@@ -16,7 +16,7 @@ import java.sql.Timestamp;
 import java.util.HashMap;
 import java.util.Map;
 
-import static com.poly.sof309.controllers.ControllerTestSupport.*;
+import static controllers.ControllerTestSupport.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;

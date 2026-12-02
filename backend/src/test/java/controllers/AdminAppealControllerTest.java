@@ -1,4 +1,4 @@
-package com.poly.sof309.controllers;
+package controllers;
 
 import controller.AdminAppealController;
 import dao.AppealDao;
@@ -13,7 +13,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.Map;
 
-import static com.poly.sof309.controllers.ControllerTestSupport.*;
+import static controllers.ControllerTestSupport.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 

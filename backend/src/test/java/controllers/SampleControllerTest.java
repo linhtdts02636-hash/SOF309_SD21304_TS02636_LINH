@@ -1,4 +1,4 @@
-package com.poly.sof309.controllers;
+package controllers;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

@@ -1,4 +1,4 @@
-package com.poly.sof309.controllers;
+package controllers;
 
 import controller.PuzzleController;
 import dao.PuzzleDao;
@@ -12,7 +12,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import java.util.Collections;
 import java.util.List;
 
-import static com.poly.sof309.controllers.ControllerTestSupport.*;
+import static controllers.ControllerTestSupport.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
