@@ -43,15 +43,17 @@ public class CorsFilter implements Filter {
         HttpServletRequest req = (HttpServletRequest) request;
 
         String origin = req.getHeader("Origin");
-        if (origin != null && !origin.isBlank() && ALLOWED_ORIGINS.contains(origin)) {
+        if (origin != null && !origin.isBlank() && (ALLOWED_ORIGINS.contains(origin)
+                || origin.startsWith("http://localhost:")
+                || origin.startsWith("http://127.0.0.1:"))) {
             res.setHeader("Access-Control-Allow-Origin", origin);
             res.setHeader("Vary", "Origin");
+            res.setHeader("Access-Control-Allow-Credentials", "true");
         } else {
             res.setHeader("Access-Control-Allow-Origin", "*");
         }
         res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
         res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-        res.setHeader("Access-Control-Allow-Credentials", "true");
 
         // Nếu là request OPTIONS (preflight) thì trả về OK luôn, không cần xử lý tiếp
         if ("OPTIONS".equalsIgnoreCase(req.getMethod())) {

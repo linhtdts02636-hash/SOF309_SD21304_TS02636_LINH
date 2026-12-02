@@ -130,7 +130,9 @@ public class AuthController extends HttpServlet {
         }
 
         // Chống session fixation: tạo session ID mới trước khi set attribute
-        req.changeSessionId();
+        if (req.getSession(false) != null) {
+            req.changeSessionId();
+        }
         req.getSession().setAttribute("user", user);
 
         logger.info("User logged in: userId={}, email={}", user.getUserId(), user.getUserEmail());
@@ -208,7 +210,9 @@ public class AuthController extends HttpServlet {
         userDao.create(user);
 
         // Chống session fixation: tạo session ID mới trước khi set attribute
-        req.changeSessionId();
+        if (req.getSession(false) != null) {
+            req.changeSessionId();
+        }
         req.getSession().setAttribute("user", user);
 
         logger.info("User registered: userId={}, username={}", user.getUserId(), username);
