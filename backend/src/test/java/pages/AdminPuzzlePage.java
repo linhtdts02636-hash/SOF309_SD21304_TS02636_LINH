@@ -104,6 +104,22 @@ public class AdminPuzzlePage {
     public void openManagePuzzles() {
         scrollTo(managePuzzlesButton);
         wait.until(ExpectedConditions.elementToBeClickable(managePuzzlesButton)).click();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("manage-puzzles-table")));
+        waitForManageTableLoaded();
+    }
+
+    /**
+     * The popup starts an asynchronous first fetch. Searching before it finishes
+     * lets the initial response overwrite the filtered table, so wait for the
+     * first render (rows or empty state) before typing a search term.
+     */
+    private void waitForManageTableLoaded() {
+        wait.until(d -> {
+            WebElement list = d.findElement(By.id("pt-list-manage-puzzles-table"));
+            boolean loading = !d.findElements(By.id("spinner-pt-list-manage-puzzles-table")).isEmpty();
+            boolean rendered = !list.findElements(By.cssSelector(".pt-row, .pt-empty")).isEmpty();
+            return !loading && rendered;
+        });
     }
 
     /** The table only renders rows after its first fetch and after each search. */

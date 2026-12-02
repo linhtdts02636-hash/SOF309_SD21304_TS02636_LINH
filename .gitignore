@@ -26,6 +26,9 @@ backend/src/test/resources/ui-test-credentials.properties
 # SSL truststore (each dev provides their own)
 ca-truststore.jks
 
+# Test failure screenshots
+backend/screenshots/*.png
+
 # Code intelligence cache
 .codegraph/
 

@@ -1,22 +1,22 @@
 package tests;
 
-import org.junit.jupiter.api.Test;
+import org.testng.annotations.Test;
 import pages.RegisterPage;
 import pages.TeamCreatePage;
 import support.AccountFactory;
-import support.BaseUiTest;
+import support.BaseTest;
 import support.TestConfig;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.testng.Assert.assertEquals;
 
 /**
  * Create flow for a normal user. Registration is reused only to obtain a fresh
  * authenticated session; each test owns its own account.
  */
-class CrudTest extends BaseUiTest {
+public class CrudTest extends BaseTest {
 
-    @Test
-    void creatingTeamWithoutNameShowsValidation() {
+    @Test(groups = "regression")
+    public void creatingTeamWithoutNameShowsValidation() {
         registerNewUser();
 
         TeamCreatePage page = new TeamCreatePage(waitFor());
@@ -25,11 +25,11 @@ class CrudTest extends BaseUiTest {
         page.selectPublicVisibility();
         page.clickCreate();
 
-        assertEquals("Team name is required", page.waitForNameError());
+        assertEquals(page.waitForNameError(), "Team name is required");
     }
 
-    @Test
-    void userCanCreateTeam() {
+    @Test(groups = "regression")
+    public void userCanCreateTeam() {
         registerNewUser();
         String teamName = "QA Team " + System.currentTimeMillis();
 

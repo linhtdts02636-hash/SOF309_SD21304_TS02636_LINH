@@ -39,6 +39,12 @@ public final class TestConfig {
         return 15;
     }
 
+    /** Directory for failure screenshots; override with -Dscreenshot.dir. */
+    public static String screenshotDir() {
+        String value = System.getProperty("screenshot.dir");
+        return isBlank(value) ? "screenshots" : value;
+    }
+
     /** UI tests run headless only in CI so local debugging keeps a visible browser. */
     public static boolean isCi() {
         String ci = System.getenv("CI");

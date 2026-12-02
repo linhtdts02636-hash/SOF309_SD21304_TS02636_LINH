@@ -1,41 +1,43 @@
 package support;
 
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Assumptions;
-import org.junit.jupiter.api.BeforeEach;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import org.testng.SkipException;
+import org.testng.annotations.AfterMethod;
+import org.testng.annotations.BeforeMethod;
 
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.time.Duration;
 
 /**
- * Base class for UI tests. It skips the test when the local application is not
- * running so that the suite does not fail for an environmental reason.
+ * TestNG lifecycle for UI tests. The local application must be running;
+ * otherwise the test is skipped instead of failing for an environmental reason.
  */
-public abstract class BaseUiTest {
+public abstract class BaseTest {
 
     protected WebDriver driver;
 
-    @BeforeEach
-    void setUpUiTest() {
-        Assumptions.assumeTrue(frontendReachable(),
-                "Frontend is not reachable at " + TestConfig.feBaseUrl() + " - skipping UI test");
-        Assumptions.assumeTrue(backendReachable(),
-                "Backend is not reachable at " + TestConfig.beBaseUrl() + " - skipping UI test");
+    @BeforeMethod(alwaysRun = true)
+    public void setUpUiTest() {
+        if (!frontendReachable()) {
+            throw new SkipException("Frontend is not reachable at " + TestConfig.feBaseUrl());
+        }
+        if (!backendReachable()) {
+            throw new SkipException("Backend is not reachable at " + TestConfig.beBaseUrl());
+        }
         driver = DriverFactory.create();
+        DriverManager.setDriver(driver);
     }
 
-    @AfterEach
-    void tearDownUiTest() {
-        if (driver != null) {
-            driver.quit();
-        }
+    @AfterMethod(alwaysRun = true)
+    public void tearDownUiTest() {
+        DriverManager.quitDriver();
+        driver = null;
     }
 
     protected WebDriverWait waitFor() {

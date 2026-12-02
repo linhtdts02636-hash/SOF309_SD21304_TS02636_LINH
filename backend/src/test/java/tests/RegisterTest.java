@@ -1,18 +1,18 @@
 package tests;
 
-import org.junit.jupiter.api.Test;
+import org.testng.annotations.Test;
 import pages.RegisterPage;
 import support.AccountFactory;
-import support.BaseUiTest;
+import support.BaseTest;
 import support.TestConfig;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.testng.Assert.assertEquals;
 
 /** Real-browser checks for the registration page. */
-class RegisterTest extends BaseUiTest {
+public class RegisterTest extends BaseTest {
 
-    @Test
-    void passwordMismatchShowsClientSideError() {
+    @Test(groups = "regression")
+    public void passwordMismatchShowsClientSideError() {
         AccountFactory.Account account = AccountFactory.ordinaryUser();
         RegisterPage page = new RegisterPage(waitFor());
         page.open(TestConfig.feBaseUrl());
@@ -21,11 +21,11 @@ class RegisterTest extends BaseUiTest {
         // This is validated in the browser, so no backend round-trip is expected.
         page.register(account.username(), account.email(), account.password(), "Different!123456");
 
-        assertEquals("Passwords do not match", page.waitForError());
+        assertEquals(page.waitForError(), "Passwords do not match");
     }
 
-    @Test
-    void newUserCanRegister() {
+    @Test(groups = "regression")
+    public void newUserCanRegister() {
         AccountFactory.Account account = AccountFactory.ordinaryUser();
         RegisterPage page = new RegisterPage(waitFor());
         page.open(TestConfig.feBaseUrl());
