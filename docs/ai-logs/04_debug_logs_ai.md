@@ -41,3 +41,12 @@
   JUnit 5 controllers 75 tests and TestNG UI suite 10 tests, 0 failures.
 - The failure screenshot remains in `backend/screenshots/` as local evidence and
   is ignored by git.
+
+## 5. Week 5 local CI verification
+
+- Prompt: local pre-CI verification was requested before pushing Week 5.
+- **Local smoke flake:** the first rerun skipped `AdminPuzzleCrudTest` because
+  `BaseTest.httpOk` used a 2-second timeout and the backend was briefly slow
+  after login. Fix: 5-second connect/read timeouts with three attempts.
+- **Final local evidence:** TestNG smoke `total=2, passed=2, failed=0,
+  skipped=0`; 9 controller test classes ran with 0 failures.

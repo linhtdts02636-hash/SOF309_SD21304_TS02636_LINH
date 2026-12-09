@@ -70,16 +70,26 @@ public abstract class BaseTest {
     }
 
     private boolean httpOk(String url) {
-        try {
-            HttpURLConnection connection = (HttpURLConnection) URI.create(url).toURL().openConnection();
-            connection.setConnectTimeout(2000);
-            connection.setReadTimeout(2000);
-            connection.setRequestMethod("GET");
-            int code = connection.getResponseCode();
-            connection.disconnect();
-            return code >= 200 && code < 400;
-        } catch (Exception e) {
-            return false;
+        for (int attempt = 0; attempt < 3; attempt++) {
+            try {
+                HttpURLConnection connection = (HttpURLConnection) URI.create(url).toURL().openConnection();
+                connection.setConnectTimeout(5000);
+                connection.setReadTimeout(5000);
+                connection.setRequestMethod("GET");
+                int code = connection.getResponseCode();
+                connection.disconnect();
+                if (code >= 200 && code < 400) {
+                    return true;
+                }
+            } catch (Exception e) {
+            }
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return false;
+            }
         }
+        return false;
     }
 }
