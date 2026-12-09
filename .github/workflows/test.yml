@@ -2,14 +2,31 @@ name: CI Automation Test
 
 on:
   push:
-    branches: [ main, master, dev, alt-dev, local-setup ]
+    branches: [ dev, main ]
   pull_request:
-    branches: [ main, master, dev, alt-dev, local-setup ]
+    branches: [ dev, main ]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    env:
+      CI: "true"
+      FE_BASE_URL: http://localhost:5500
+      BE_BASE_URL: http://localhost:8080/devclimb-backend/api/v1
+      DB_URL: ${{ secrets.DB_URL }}
+      DB_USER: ${{ secrets.DB_USER }}
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+      FIREBASE_SERVICE_ACCOUNT_JSON_BASE64: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON_BASE64 }}
+      CA_TRUSTSTORE_BASE64: ${{ secrets.CA_TRUSTSTORE_BASE64 }}
+      FIREBASE_WEB_CONFIG_JS_BASE64: ${{ secrets.FIREBASE_WEB_CONFIG_JS_BASE64 }}
+      UI_ADMIN_EMAIL: ${{ secrets.UI_ADMIN_EMAIL }}
+      UI_ADMIN_PASSWORD: ${{ secrets.UI_ADMIN_PASSWORD }}
 
     steps:
     - name: Checkout Code
@@ -22,15 +39,84 @@ jobs:
         distribution: 'temurin'
         cache: maven
 
-    - name: Run Tests
-      run: mvn -f backend/pom.xml clean test
+    - name: Install Tomcat 11
+      run: |
+        set -euo pipefail
+        curl -fsSL https://archive.apache.org/dist/tomcat/tomcat-11/v11.0.29/bin/apache-tomcat-11.0.29.tar.gz -o "$RUNNER_TEMP/tomcat.tar.gz"
+        mkdir -p "$RUNNER_TEMP/tomcat"
+        tar -xzf "$RUNNER_TEMP/tomcat.tar.gz" -C "$RUNNER_TEMP/tomcat" --strip-components=1
 
-    - name: Upload Test Report
+    - name: Prepare CI configuration
+      run: |
+        set -euo pipefail
+        mkdir -p backend/src/main/resources frontend/utils backend/screenshots
+        printf 'db.url=%s\ndb.user=%s\ndb.password=%s\n' "$DB_URL" "$DB_USER" "$DB_PASSWORD" > backend/src/main/resources/db.properties
+        printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON_BASE64" | base64 -d > backend/src/main/resources/firebase-service-account.json
+        printf '%s' "$CA_TRUSTSTORE_BASE64" | base64 -d > backend/ca-truststore.jks
+        printf '%s' "$FIREBASE_WEB_CONFIG_JS_BASE64" | base64 -d > frontend/utils/constants.js
+        chmod 600 backend/src/main/resources/db.properties backend/src/main/resources/firebase-service-account.json backend/ca-truststore.jks
+
+    - name: Start frontend
+      run: |
+        set -euo pipefail
+        python3 -m http.server 5500 --directory . > frontend.log 2>&1 &
+        echo $! > frontend.pid
+        for i in $(seq 1 30); do
+          if curl -fsS "$FE_BASE_URL/frontend/pages/guest/auth/login.html" >/dev/null; then
+            exit 0
+          fi
+          sleep 1
+        done
+        cat frontend.log
+        exit 1
+
+    - name: Start backend
+      run: |
+        set -euo pipefail
+        mvn -f backend/pom.xml package cargo:run -Dtomcat.home="$RUNNER_TEMP/tomcat" > backend.log 2>&1 &
+        echo $! > backend.pid
+        for i in $(seq 1 60); do
+          if curl -fsS "$BE_BASE_URL/maintenance" >/dev/null; then
+            exit 0
+          fi
+          sleep 2
+        done
+        cat backend.log
+        exit 1
+
+    - name: Run smoke tests
+      run: |
+        set -euo pipefail
+        mvn -f backend/pom.xml \
+          -Dsurefire.suiteXmlFiles=testng-smoke.xml \
+          -Dscreenshot.dir="$GITHUB_WORKSPACE/backend/screenshots" \
+          clean test
+
+    - name: Verify UI tests were not skipped
+      if: always()
+      run: |
+        set -euo pipefail
+        results="backend/target/surefire-reports/testng-results.xml"
+        if [ ! -f "$results" ]; then
+          echo "Missing TestNG results file: $results"
+          exit 1
+        fi
+        skipped=$(grep -o 'skipped="[0-9]*"' "$results" | head -1 | grep -o '[0-9]*')
+        echo "Skipped UI tests: ${skipped:-unknown}"
+        if [ "${skipped:-1}" -ne 0 ]; then
+          echo "UI smoke tests were skipped; failing the job."
+          exit 1
+        fi
+
+    - name: Upload test results
       if: always()
       uses: actions/upload-artifact@v4
       with:
-        name: test-reports
+        name: test-execution-results
         path: |
           backend/target/surefire-reports/
-          screenshots/
-        if-no-files-found: ignore
+          backend/screenshots/
+          backend.log
+          frontend.log
+        if-no-files-found: warn
+        retention-days: 14
